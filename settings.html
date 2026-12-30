@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公開先の設定を記入する ｜ 文庫スターター v1.0.2</title>
+<link rel="icon" href="media/bunko.svg">
+<link rel="stylesheet" href="style.css">
+<script src="guide.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#version">v1.0.2</a></div></header>
+<main class="detail">
+<h1>公開先の設定を記入する</h1>
+<p>手元で検索を試すだけなら、この設定は不要です。実際に公開するときは、下の3つから<strong>使う組み合わせを1つだけ</strong>選んでください。</p>
+<p>保存先は作業フォルダーの <code>data/local-admin/publish.json</code> です。配布元の <code>deploy/publish.example.json</code> は見本のまま残します。すでに公開管理を使っている場合は、その設定を上書きしないでください。</p>
+<p class="note">以下の値はすべて架空の例です。編集はPC内で行います。パスワード・アクセスキー・トークンを入れる欄はありません。クラウド上の契約やログインは別途必要です。</p>
+<h2>設定例を選ぶ</h2>
+<details id="aws"><summary>AWSだけの設定例</summary><pre><code>{
+  "canonical": "library.example.org",
+  "aws": {
+    "domain": "library.example.org",
+    "account": "000000000000",
+    "region": "ap-northeast-1",
+    "bucket": "example-library-000000000000",
+    "distribution": "EXAMPLE12345",
+    "functionName": "example-library-paths",
+    "profile": "library-publish",
+    "configFile": "sessions/aws/config",
+    "loginDir": "sessions/aws/login",
+    "concurrency": 32
+  }
+}</code></pre></details>
+<details id="cloudflare"><summary>Cloudflareだけの設定例</summary><pre><code>{
+  "canonical": "library-cf.example.org",
+  "cloudflare": {
+    "domain": "library-cf.example.org",
+    "account": "00000000000000000000000000000000",
+    "project": "example-library",
+    "branch": "main",
+    "bucket": "example-library-private",
+    "limiter": "example-library-limit",
+    "wrangler": "tools/node_modules/.bin/wrangler",
+    "configHome": "sessions/cloudflare"
+  }
+}</code></pre></details>
+<details id="both"><summary>両方に公開の設定例</summary><pre><code>{
+  "canonical": "library.example.org",
+  "aws": {
+    "domain": "library.example.org",
+    "account": "000000000000",
+    "region": "ap-northeast-1",
+    "bucket": "example-library-000000000000",
+    "distribution": "EXAMPLE12345",
+    "functionName": "example-library-paths",
+    "profile": "library-publish",
+    "configFile": "sessions/aws/config",
+    "loginDir": "sessions/aws/login",
+    "concurrency": 32
+  },
+  "cloudflare": {
+    "domain": "library-cf.example.org",
+    "account": "00000000000000000000000000000000",
+    "project": "example-library",
+    "branch": "main",
+    "bucket": "example-library-private",
+    "limiter": "example-library-limit",
+    "wrangler": "tools/node_modules/.bin/wrangler",
+    "configHome": "sessions/cloudflare"
+  }
+}</code></pre></details>
+
+<h2>自分で決める値と、管理画面で調べる値</h2>
+<p>ファイル名の末尾が <code>.json.txt</code> にならないよう、UTF-8の標準テキストで保存します。数字だけのIDも半角の二重引用符で囲みます。項目の追加やコメントの挿入は避けてください。</p>
+<h3>共通</h3>
+<p><code>domain</code> は自分のサイトのアドレスから <code>https://</code> と末尾の <code>/</code> を除いた部分です。未使用のサブドメインを小文字で指定します。<code>canonical</code> は読者や検索エンジンに正規の参照先として示す名前です。AWSを使う場合はAWS側の <code>domain</code>、Cloudflareだけの場合はCloudflare側の <code>domain</code> をそのまま写します。両方で同じドメインは使えません。</p>
+<h3>AWS</h3>
+<table><thead><tr><th>項目</th><th>入力方法</th></tr></thead><tbody>
+<tr><th>account</th><td>利用する<a href="https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-identifiers.html">AWSアカウントの12桁のID</a>。先頭の0も含めます。</td></tr>
+<tr><th>bucket</th><td>Terraformで使う短い名前 <code>label</code> とアカウントIDをハイフンでつなぎます。例の label は <code>example-library</code> です。</td></tr>
+<tr><th>functionName</th><td>同じ label の末尾に <code>-paths</code> を加えます。</td></tr>
+<tr><th>distribution</th><td>初回の書き出しは仮の <code>EXAMPLE12345</code> のまま進めます。Terraformで作成した後、出力された <code>distribution_id</code> に入れ替えてから転送します。</td></tr>
+</tbody></table>
+<p>この手順では東京リージョンを使用します。残りの設定は見本のまま使えます。Terraform用の別ファイルに書く <code>zone</code> は、<a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/GetInfoAboutHostedZone.html">Route 53の公開ホストゾーン</a>のIDです。CloudFrontの配信IDとは異なります。</p>
+<h3>Cloudflare</h3>
+<table><thead><tr><th>項目</th><th>入力方法</th></tr></thead><tbody>
+<tr><th>account</th><td><a href="https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/">CloudflareのアカウントID</a>を確認します。小文字の16進数32桁です。ゾーンIDと取り違えないようにします。</td></tr>
+<tr><th>project</th><td>新設するPagesプロジェクトの名前。既存サイトと重複しない名前にします。</td></tr>
+<tr><th>branch</th><td>Pagesが本番用として扱うブランチ名です。手順では <code>main</code> のまま使います。</td></tr>
+<tr><th>bucket</th><td>新設する非公開R2バケット名。半角小文字・数字・ハイフンで決めます。</td></tr>
+<tr><th>limiter</th><td>アクセス制限用Workerの名前。後で作る <code>limit.example.jsonc</code> の <code>name</code> に同じ値を書きます。</td></tr>
+</tbody></table>
+<p><code>wrangler</code> と <code>configHome</code> はWindowsでも例のままです。初回の書き出し時に接続先が埋め込まれます。プロジェクト名・バケット・Worker・ドメインを変えたときは転送する前に書き出し直してください。</p>
+<h2>次の作業</h2>
+<p>設定を保存したら<a href="hosting.html#write">Macの書き出し手順</a>または<a href="windows.html#write">Windowsの書き出し手順</a>に戻ります。クラウドへの転送は、書き出したフォルダーの中身を確認してからです。</p>
+<p class="links"><a href="./">目次に戻る</a><a href="hosting.html">Macの公開手順</a><a href="windows.html">Windowsの手順</a></p>
+</main></body></html>

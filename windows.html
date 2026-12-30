@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windowsで文庫を作る ｜ 文庫スターター v1.0.2</title>
+<meta name="description" content="Windows 11とPowerShellで文庫スターターを使う手順。サンプルの検索、原稿の追加、AWSまたはCloudflareへの公開と更新を説明します。">
+<link rel="icon" href="media/bunko.svg">
+<link rel="stylesheet" href="style.css">
+<script src="guide.js" defer></script>
+</head>
+<body id="top">
+<header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#version">v1.0.2</a></div></header>
+<main class="detail">
+<h1>Windowsで文庫を作る</h1>
+<p>Windows 11 と PowerShell 7 で、短い作品を登録し、ブラウザで検索してみましょう。<strong>PCで試すだけなら第2章まで</strong>で完了です。クラウドの登録やカードの入力は必要ありません。</p>
+<p>対象は<a href="https://github.com/mitsukoo/zenbun-starter/tree/v1.0.2">文庫スターター v1.0.2</a>です。<a href="verification.html">動作確認した範囲を見る</a></p><p>上から順に読み、配信先が1つなら、使わないサービスの章を飛ばして第6章へ進んでください。</p>
+<nav aria-label="Windows版の目次">
+<ol>
+<li><a href="#prepare">道具を揃える</a></li>
+<li><a href="#start">PCで作品を登録し、検索する</a></li>
+<li class="optional"><a href="#local">公開せずに試す（任意）</a></li><li value="3"><a href="#export">初回の配信用ファイルを作る</a></li>
+<li><a href="#aws">AWSに設置する</a></li>
+<li><a href="#cloudflare">Cloudflareに設置する</a></li>
+<li><a href="#update">公開した文庫を更新・復元する</a></li>
+<li><a href="#help">困ったときは</a></li>
+</ol>
+</nav>
+
+<section id="prepare">
+<h2>1　道具を揃える</h2>
+<p>初めての方は次の3つをインストールします。すでに用意してあるものは再インストール不要です。</p>
+<ol>
+<li><a href="https://learn.microsoft.com/ja-jp/powershell/scripting/install/install-powershell-on-windows">PowerShell 7</a> を入れます。Windowsの「ターミナル」で次の1行を実行しても入れられます。7.4以上を使います。</li>
+</ol>
+<pre><code>winget install --id Microsoft.PowerShell --source winget</code></pre>
+<ol start="2">
+<li><a href="https://nodejs.org/ja/download">Node.js</a> の24 LTSを選び、Windows用インストーラーを実行します。22系を使う場合は22.19以降が必要です。npmも一緒に入ります。</li>
+<li><a href="https://gitforwindows.org/">Git for Windows</a> を入れます。PowerShellからGitが使える設定を選びます。</li>
+</ol>
+<p>インストール後、開いているターミナルをいったん閉じます。スタートメニューで <strong>PowerShell 7</strong> を検索して開きます。アプリ名が「Windows PowerShell」のものは旧版です。通常のユーザー権限で、下の枠内を順に実行してください。</p>
+<pre><code>$PSVersionTable.PSVersion.ToString()
+node.exe -v
+npm.cmd -v
+git.exe --version</code></pre>
+<p>4つのバージョンが表示されれば準備完了です。以降は原則として<strong>同じPowerShellのタブ</strong>で作業します。各枠の「コピー」を押し、PowerShellで Ctrl + V を使って貼り付け、Enterで実行します。赤いエラーが出たら次の枠へ進む前に原因を確認してください。</p>
+</section>
+
+<section id="start">
+<h2>2　PCで作品を登録し、検索する</h2>
+<h3>2.1　新しいフォルダーに取得する</h3>
+<p>自分用のアプリデータの中に <code>my-library</code> を作ります。エクスプローラーのアドレス欄に <code>%LOCALAPPDATA%\my-library</code> と入力すると開けます。既に同名のフォルダーがある場合は、末尾の名前を変えてください。</p>
+<pre><code>$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$Root = Join-Path $env:LOCALAPPDATA 'my-library'
+if (Test-Path -LiteralPath $Root) { throw 'この名前は使用中です' }
+git.exe -c core.autocrlf=false clone --branch v1.0.2 --depth 1 https://github.com/mitsukoo/zenbun-starter.git $Root
+Set-Location -LiteralPath $Root
+git.exe describe --tags --exact-match
+npm.cmd ci</code></pre>
+<p>Gitの出力で <code>v1.0.2</code> を確認します。特定の版を取得したため <code>detached HEAD</code> と出る場合があります。ファイルを閲覧して文庫を動かす作業はそのまま続けられます。文庫名や挿絵を変える場合は、初期化前に<a href="./#manuscripts">変更箇所</a>を確認します。</p>
+<h3>2.2　サンプルで管理室を開く</h3>
+<p>初めてなら次の2行で始めます。複数の作品を初回からまとめて入れたい場合だけ、先に下の「自分の原稿で始める」を開いてください。</p>
+<pre><code>npm.cmd run admin:init
+npm.cmd run admin</code></pre>
+<details><summary>自分の原稿で始める場合</summary>
+<p>初期化前のフォルダーで、<a href="./#manuscripts">原稿の形式</a>を参考に <code>books.json</code> を作ります。メモ帳の「名前を付けて保存」で「すべてのファイル」を選び、UTF-8で <code>package.json</code> と同じ場所に保存します。ファイル名が <code>books.json.txt</code> になっていないか確認します。上の2行を次の2行に置き換えます。</p>
+<pre><code>npm.cmd run admin:init -- .\books.json
+npm.cmd run admin</code></pre>
+<p>すでに初期化している場合は管理室の「作品を追加」を使います。保存済みの文庫に対して初期化を繰り返さないでください。</p>
+</details>
+<p>起動時に <code>EADDRINUSE</code> が出たら<a href="#help">ポート番号を変更します</a>。別の文庫を誤って編集しないよう、必ず今起動したターミナルのURLを使います。</p><p>管理室のURLが表示されたら、このタブを開いたまま<a href="http://127.0.0.1:4317/">文庫管理室を開きます</a>。試用版の『雨上がりの図書室』が一覧にあれば成功です。このサーバーには手元のPCだけから接続します。外部向けにポートを開く必要はありません。</p>
+<figure><a href="media/admin.png"><img loading="lazy" src="media/admin.png" alt="管理室のサンプル作品一覧と作品を追加するボタン"></a><figcaption>管理室の例。画面の画像はMacで撮影しています。</figcaption></figure>
+<h3>2.3　原稿を追加して検索する</h3>
+<ol>
+<li>「作品を追加」を押し、作品名「小さな栞」、著者名「編集部」、本文「返した本に琥珀色の栞を挟んだままだった。」を入れます。出典URLは省略できます。</li>
+<li>「プレビュー」で文章を確認し、「保存する」を押します。</li>
+<li>「静的プレビュー」→「静的版を生成」→「静的版を開く」と進みます。</li>
+<li>「琥珀色の栞」で検索し、『小さな栞』の本文が開けるか確認します。サンプルが残っていれば「河童」で『雨上がりの図書室』も見つかります。</li>
+</ol>
+<p>「編集」で本文を修正したら保存して「再生成する」を押します。変更前の文章は「履歴」から、削除した作品は「ごみ箱」から戻せます。保存と再生成はどちらもPCの中で完結します。</p>
+<h3>2.4　終了と再開</h3>
+<p>生成の終了を待ち、PowerShellで <kbd>Ctrl</kbd> + <kbd>C</kbd> を押すと管理室が停止します。バッチの終了を確認されたら <kbd>Y</kbd> を選びます。次回は PowerShell 7 で次の3行を実行します。</p>
+<pre><code>$Root = Join-Path $env:LOCALAPPDATA 'my-library'
+Set-Location -LiteralPath $Root
+npm.cmd run admin</code></pre>
+</section>
+
+<section id="local">
+<h2>公開せずに試す（任意）</h2>
+<p>第2章の静的版を生成し、管理室を Ctrl + C で止めたら、同じPowerShellで続けます。クラウド登録や <code>publish.json</code> の編集は不要です。</p>
+<h3>練習用に書き出す</h3>
+<pre><code>npm.cmd run admin:export -- deploy/publish.example.json</code></pre>
+<p>初めての書き出しは小さな文庫でも約10万ファイルができるので、完了を待ちます。出力先の末尾の24桁をコピーします。次の枠を実行して入力を求められたら、その値だけを貼り付け、Enterで確定します。</p>
+<h3>AWS版のファイルを照合する</h3>
+<pre><code>$Revision = Read-Host '書き出した版番号を入力'
+if ($Revision -notmatch '^[a-f0-9]{24}$') { throw '版番号を確認してください' }
+$Out = Join-Path $Root "data/bootstrap/$Revision"
+$PreviousConfig = $env:ZENBUN_PUBLISH_CONFIG
+try {
+    $env:ZENBUN_PUBLISH_CONFIG = 'deploy/publish.example.json'
+    npm.cmd run admin:aws -- "$Out/aws"
+} finally {
+    $env:ZENBUN_PUBLISH_CONFIG = $PreviousConfig
+}</code></pre>
+<p>「予行演習が完了しました」と出れば成功です。AWSの接続権限は実際に公開するときに確認します。</p>
+<h3>PC内のCloudflare版を開く</h3>
+<pre><code>npm.cmd install --prefix data/local-admin/tools --no-save --no-audit --no-fund wrangler@4.177.0
+npm.cmd run admin:cf-local -- "$Out"</code></pre>
+<p>起動したら<a href="http://127.0.0.1:8858/">PC内のCloudflare版</a>で「河童」や「琥珀色の栞」を検索し、本文を開きます。Ctrl + C で停止します。8858番が使用中なら最後の行に半角スペースと <code>8859</code> を足し、そのポートを開いてください。</p>
+<p class="note"><strong>練習はここまでです。</strong> 後日公開する場合は、エクスプローラーで <code>data/bootstrap</code> の中の練習用の版番号フォルダーをほかの場所へ移し、次の第3章から進めます。管理データは消さないでください。</p>
+</section>
+<section id="export">
+<h2>3　初回の配信用ファイルを作る</h2>
+<p>ここからは公開したい方の手順です。AWSまたはCloudflareの片方だけでも構いません。クラウドでの作成・保存・運用には料金がかかる場合があります。<a href="./#cost">料金の試算</a>と、各社の現在の料金を確認してください。</p>
+
+<p class="note"><strong>公開前に原稿を確認します。</strong>「ごみ箱」に入れていない試用原稿も読者に見えます。公開する権利のある原稿だけを残して静的版を作り直し、本文を確認して管理室を停止します。以前の配信先・バケット・DNSレコードを流用しないでください。</p>
+<h3>3.1　公開先を指定する</h3><p>先に<a href="settings.html">公開設定の記入例とIDの調べ方</a>を開きます。「AWSだけ」「Cloudflareだけ」「両方」のいずれかを選ぶと、残す項目が分かります。</p>
+<p>別のサイトの認証情報やクラウド用の環境変数が設定されていない PowerShell 7 を使います。次の例は初回専用です。すでに設定ファイルがある場合はコピーを省き、内容を確認します。</p>
+<pre><code>$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+$Root = Join-Path $env:LOCALAPPDATA 'my-library'
+Set-Location -LiteralPath $Root
+$Admin = Join-Path $Root 'data/local-admin'
+$Settings = Join-Path $Admin 'publish.json'
+if (-not (Test-Path -LiteralPath $Settings)) {
+    Copy-Item -LiteralPath 'deploy/publish.example.json' -Destination $Settings
+}
+npx.cmd playwright install chromium
+notepad.exe $Settings</code></pre>
+<p>設定例のうち、使わない <code>aws</code> または <code>cloudflare</code> はその項目を丸ごと削除し、余ったカンマも消します。残した項目は自分の値に変更します。ドメインは <code>https://</code> や末尾のスラッシュを除いた名前だけを入れます。</p>
+<table><thead><tr><th scope="col">項目</th><th scope="col">設定する内容</th></tr></thead><tbody>
+<tr><th scope="row">canonical</th><td>AWSを使う場合はAWSのドメイン。Cloudflare単独ならCloudflareのドメイン。両方の配信先には別々のドメインを使います。</td></tr>
+<tr><th scope="row">aws</th><td>12桁の <code>account</code>、新規の <code>domain</code> を入力。<code>bucket</code> は「ラベル-アカウント番号」、<code>functionName</code> は「ラベル-paths」にします。<code>distribution</code> は初回のみ仮の値のまま、作成後に変更します。</td></tr>
+<tr><th scope="row">cloudflare</th><td>32桁のアカウントID、ドメイン、新しいPagesプロジェクト名、公開ブランチ名、非公開のR2バケット名、制限用Worker名を指定します。</td></tr>
+</tbody></table>
+<p>今回の例では、AWSリージョンとプロファイル、Wranglerを含むファイルのパスは設定例のままです。JSON内ではWindowsでも <code>/</code> が使えます。<strong>鍵やトークン、パスワードは書きません。</strong> UTF-8（BOMなし）で保存し、メモ帳を閉じます。</p>
+<h3 id="write">3.2　PCに書き出す</h3>
+<pre><code>$Cfg = Get-Content -LiteralPath $Settings -Raw -Encoding utf8 | ConvertFrom-Json
+npm.cmd run admin:export</code></pre>
+<p>これだけではクラウドにデータは送られません。AWS版では小さな文庫でも約10万ファイルを作ります。完了したら、出力先 <code>data/bootstrap/</code> の直後にある24桁の版番号を次の入力欄に貼り付けます。</p>
+<pre><code>$Revision = Read-Host '書き出した版番号を入力'
+if ($Revision -notmatch '^[a-f0-9]{24}$') { throw '版番号を確認してください' }
+$Out = Join-Path $Root "data/bootstrap/$Revision"
+Get-ChildItem -LiteralPath $Out -Name</code></pre>
+<p><code>baseline.json</code> と選択した配信先のフォルダーが表示されれば成功です。両方へ設置するときは同じ版を使います。PowerShellを開き直した場合は、第3章の <code>$</code> から始まる変数の設定をやり直します。書き出し済みなら <code>admin:export</code> を繰り返す必要はありません。</p>
+<p class="note">配信用と明示したファイルだけを転送します。<code>data</code> 全体、原稿、管理室、プレビューZIP、設定、履歴、<code>baseline.json</code>、<code>release.json</code> は公開しないでください。</p>
+<p><a href="#aws">AWSへ進む</a>　／　<a href="#cloudflare">Cloudflareへ進む</a></p>
+</section>
+
+<section id="aws">
+<h2>4　AWSに設置する</h2>
+<p>非公開のS3に配信用ファイルを置き、CloudFrontから読者に配信します。東京リージョンを使用します。自分が管理するRoute 53の公開ホストゾーンに、未使用のサブドメインを用意してください。S3、CloudFront、ACM、Route 53、必要に応じてWAFを作成できるアカウントを使います。</p>
+<p>初回の転送と照合では、STSでの本人確認、CloudFrontの配信一覧・配信設定・関数の読み取り、S3の公開ブロック確認・一覧取得・オブジェクトの書き込みと読み取りを使います。アクセス先と権限は事前に管理者に確認してください。</p>
+<h3>4.1　ファイルと接続先を確認する</h3>
+<p><a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">AWS CLI v2のWindows版</a>と<a href="https://developer.hashicorp.com/terraform/install">Terraform</a> 1.10以上2未満を用意します。<a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html">ブラウザでのAWSログイン</a>にはAWS CLI 2.32.0以降が必要です。Terraformは <code>terraform.exe</code> のあるフォルダーをユーザーの環境変数 <code>Path</code> に追加します。PowerShellを開き直したら<a href="#export">第3章</a>の変数を再設定します。</p>
+<pre><code>aws.exe --version
+terraform.exe version
+npm.cmd --prefix deploy/tools ci --ignore-scripts
+npm.cmd run admin:aws -- "$Out/aws"</code></pre>
+<p>最後のコマンドでは配信データをPC上で検査します。まだS3へ転送しません。エラーがなければ次の手順でブラウザからログインします。</p>
+<pre><code>$env:AWS_CONFIG_FILE = Join-Path $Admin 'sessions/aws/config'
+$env:AWS_LOGIN_CACHE_DIRECTORY = Join-Path $Admin 'sessions/aws/login'
+$env:AWS_PROFILE = 'library-publish'
+$env:AWS_PAGER = ''
+New-Item -ItemType Directory -Path $env:AWS_LOGIN_CACHE_DIRECTORY -Force | Out-Null
+aws.exe configure set region ap-northeast-1 --profile $env:AWS_PROFILE
+aws.exe login --profile $env:AWS_PROFILE
+$Account = aws.exe sts get-caller-identity --query Account --output text
+if ($Account -ne $Cfg.aws.account) { throw 'AWSアカウントが設定と違います' }
+$Account</code></pre>
+<p>表示された番号と作業先のアカウントを照合します。違っていれば作業を止めてください。</p>
+<h3>4.2　新しい構成を計画する</h3>
+<p>新規用の作業場所に、雛形と初回の版情報をコピーします。ほかの環境の設定やTerraformの状態ファイルは持ち込みません。</p>
+<pre><code>$Tf = Join-Path $Root 'data/aws-infra'
+if (Test-Path -LiteralPath $Tf) { throw '構成フォルダーが既にあります' }
+New-Item -ItemType Directory -Path $Tf | Out-Null
+Copy-Item -Path 'deploy/public/*.tf' -Destination $Tf
+Copy-Item -LiteralPath 'deploy/public/gate.js.tftpl','deploy/public/.terraform.lock.hcl' -Destination $Tf
+Copy-Item -LiteralPath "$Out/aws/release.json" -Destination $Tf
+$Vars = Join-Path $Tf 'terraform.tfvars.json'
+New-Item -ItemType File -Path $Vars | Out-Null
+notepad.exe $Vars</code></pre>
+<p>メモ帳に以下のJSONを貼り付け、ダミーの値を置き換えます。<code>zone</code> はRoute 53のホストゾーンID、<code>label</code> はバケット名と関数名に使ったラベルです。UTF-8で保存します。</p>
+<pre><code class="json">{
+  "account": "000000000000",
+  "zone": "ZEXAMPLE000000",
+  "domain": "library.example.org",
+  "label": "example-library",
+  "enable_waf": true,
+  "publish_dns": false
+}</code></pre>
+<p class="note">この例はIP単位のアクセス制限を有効にし、<a href="https://aws.amazon.com/waf/pricing/">WAF料金</a>が発生します。<code>publish_dns</code> を false にしても証明書を検証するCNAMEは作られます。実際に適用する前に計画を確認してください。</p>
+<pre><code>terraform.exe "-chdir=$Tf" init
+terraform.exe "-chdir=$Tf" validate
+terraform.exe "-chdir=$Tf" plan '-out=initial.tfplan'</code></pre>
+<p>追加する項目、ドメイン、料金を確認します。既存の環境が変更・削除される計画なら適用しません。<strong>ここから実際にAWSのリソースが作成されます。</strong> 保存した計画を適用すると、確認の入力を求めずに処理が進みます。</p>
+<pre><code>terraform.exe "-chdir=$Tf" apply initial.tfplan
+terraform.exe "-chdir=$Tf" output</code></pre>
+<h3>4.3　転送とDNSの有効化</h3>
+<p>表示された <code>bucket</code> と <code>url</code> が予定どおりか確認します。<code>distribution_id</code> を <code>publish.json</code> の <code>aws.distribution</code> に転記し、保存して閉じます。</p>
+<pre><code>notepad.exe $Settings</code></pre>
+<p>配信が有効になるまで待ちます。<code>wait</code> が時間切れなら、CloudFrontコンソールで状況を確認して同じ確認手順をやり直します。</p>
+<pre><code>$Cfg = Get-Content -LiteralPath $Settings -Raw -Encoding utf8 | ConvertFrom-Json
+$Bucket = terraform.exe "-chdir=$Tf" output -raw bucket
+$Dist = terraform.exe "-chdir=$Tf" output -raw distribution_id
+if ($Bucket -ne $Cfg.aws.bucket -or $Dist -ne $Cfg.aws.distribution) {
+    throw '転送先を確認してください'
+}
+aws.exe cloudfront wait distribution-deployed --id $Dist
+aws.exe s3api get-public-access-block --bucket $Bucket
+aws.exe s3api list-objects-v2 --bucket $Bucket --max-keys 1 --no-paginate</code></pre>
+<p>公開ブロックが4つとも有効で、新規バケットが空であることを確認します。次のコマンドで <code>aws/site</code> 内の配信ファイルを転送・照合します。中断したときは、転送先と版が同じ場合に限り同じコマンドで再開します。</p>
+<pre><code>npm.cmd run admin:aws -- "$Out/aws" --upload</code></pre>
+<p>転送と照合が完了したら、<code>terraform.tfvars.json</code> の <code>publish_dns</code> だけを true に変え、保存します。</p>
+<pre><code>notepad.exe $Vars</code></pre>
+<pre><code>terraform.exe "-chdir=$Tf" plan '-out=publish.tfplan'</code></pre>
+<p>追加されるDNSレコードが対象サブドメインのAとAAAAの2件だけであることを確認します。以下の適用で読者に公開されます。</p>
+<pre><code>terraform.exe "-chdir=$Tf" apply publish.tfplan</code></pre>
+<p>指定した独自ドメインをHTTPSで開きます。CloudFrontの標準ドメインから直接開くと403になります。AWSだけの場合は<a href="#update">管理室との接続</a>へ進みます。</p>
+</section>
+
+<section id="cloudflare">
+<h2>5　Cloudflareに設置する</h2>
+<p>Pagesで画面を配信し、Pages Functionsから非公開のR2に接続します。アクセスが集中したときは別のWorkerが制限します。第5.1節まではCloudflareへのログインは不要です。</p>
+<h3>5.1　Wranglerを用意する</h3>
+<p><a href="https://developers.cloudflare.com/workers/wrangler/install-and-update/">Wrangler</a> はこの文庫専用のフォルダーに入れます。コマンドは<a href="#export">第3章</a>に続けて同じPowerShellで実行します。</p>
+<pre><code>$Tools = Join-Path $Admin 'tools'
+$env:XDG_CONFIG_HOME = Join-Path $Admin 'sessions/cloudflare'
+New-Item -ItemType Directory -Path $Tools,$env:XDG_CONFIG_HOME -Force | Out-Null
+npm.cmd install --prefix $Tools --no-save --no-audit --no-fund wrangler@4.177.0
+$W = Join-Path $Tools 'node_modules/wrangler/bin/wrangler.js'
+$env:CLOUDFLARE_ACCOUNT_ID = $Cfg.cloudflare.account
+$Project = $Cfg.cloudflare.project
+$Branch = $Cfg.cloudflare.branch
+$R2 = $Cfg.cloudflare.bucket
+$CfDir = Join-Path $Out 'cloudflare'
+node.exe $W --version</code></pre>
+<p>PowerShellからは <code>node.exe</code> に実行ファイルを渡します。管理室の <code>publish.json</code> の <code>wrangler</code> は例のままにしてください。</p>
+<details><summary>任意の確認　PC上でR2とPagesを試す</summary>
+<p>クラウドへのログインや転送をせず、PC内の試験用R2とPagesで検索・読書を確認できます。第3章の書き出しと第5.1節のWranglerの準備まで終われば、この操作を試せます。</p>
+<pre><code>npm.cmd run admin:cf-local -- "$Out"</code></pre>
+<p><a href="http://127.0.0.1:8858/">PC上のCloudflare版</a>を開き、検索して本文を確認します。終わったら Ctrl + C で停止します。ここまでで公開サイトは作成されません。</p>
+</details>
+<h3>5.2　アクセス制限を準備する</h3>
+<pre><code>$LimitDir = Join-Path $Root 'data/cf-limit'
+if (Test-Path -LiteralPath $LimitDir) { throw '制限用フォルダーが既にあります' }
+New-Item -ItemType Directory -Path $LimitDir | Out-Null
+Copy-Item -LiteralPath 'deploy/cloudflare/limit.mjs','deploy/cloudflare/limit.example.jsonc' -Destination $LimitDir
+$LimitConfig = Join-Path $LimitDir 'limit.example.jsonc'
+notepad.exe $LimitConfig</code></pre>
+<p><code>name</code> を設定した <code>cloudflare.limiter</code> と同じ未使用の名前にします。<code>namespace_id</code> はほかの制限と重複しない数字の文字列を指定します。<a href="https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/">レート制限</a>のバインド名 <code>TRAFFIC</code> は変更しません。保存後、次を実行してビルドできることと接続先を確認します。</p>
+<pre><code>node.exe $W deploy --config $LimitConfig --dry-run
+Get-Content -LiteralPath "$CfDir/wrangler.json" -Raw</code></pre>
+<p><code>name</code> が新しいPagesのプロジェクト、<code>ARCHIVE</code> がR2、<code>GATE</code> が制限用Workerを指しているか確認します。</p>
+
+<h3>5.3　ログインと実際の転送</h3>
+<p>Cloudflareのダッシュボードでアカウントを選び、<a href="https://developers.cloudflare.com/r2/pricing/">R2の無料枠と料金</a>を確認したうえで利用を開始してください。</p>
+<pre><code>node.exe $W login
+node.exe $W whoami</code></pre>
+<p>ブラウザで認証し、指定したアカウントIDと照合します。R2の読み書き、Pagesの作成・配信・復元、Worker作成の権限が必要です。<strong>次のコマンドから実際にリソースを作成します。</strong> 同名のバケットやWorkerがある場合は続けず、新しい名前で設定と書き出しをやり直してください。</p>
+<pre><code>node.exe $W r2 bucket create $R2
+node.exe $W deploy --config $LimitConfig</code></pre>
+<p>R2バケットの公開用URLと独自ドメインを両方とも無効にしておきます。作成した空のバケットに <code>.bin</code> だけを転送します。これらのファイルをPagesの配信フォルダーに置かないでください。</p>
+<pre><code>$Objects = Get-ChildItem -LiteralPath "$CfDir/objects" -Filter '*.bin' -File
+if (-not $Objects) { throw '本文と索引が見つかりません' }
+foreach ($File in $Objects) {
+    node.exe $W r2 object put "$R2/$($File.Name)" --file $File.FullName --remote
+}</code></pre>
+<h3>5.4　Pagesで公開する</h3>
+<p>すべてのファイルが転送できてから、<a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">Direct Upload</a> 用のPagesプロジェクトを作成します。まず書き出し済みの <code>_worker.js</code> がある場所で作成します。</p>
+<pre><code>Push-Location -LiteralPath "$CfDir/site"
+try {
+    node.exe $W pages project create $Project --production-branch $Branch
+} finally {
+    Pop-Location
+}</code></pre>
+<p>Pagesのプロジェクト名と本番ブランチを照合します。次は <code>wrangler.json</code> のある場所から <code>site</code> だけをデプロイします。<strong>この操作で一般に公開されます。</strong></p>
+<pre><code>Push-Location -LiteralPath $CfDir
+try {
+    node.exe $W pages deploy site --project-name $Project --branch $Branch
+} finally {
+    Pop-Location
+}</code></pre>
+<p>Pagesの本番環境で <code>ARCHIVE</code> と <code>GATE</code> の接続先を確認します。独自ドメインを使うときは対象プロジェクトの「Custom domains」に先にサブドメインを登録します。外部DNSでは、未使用のサブドメインに指定のPagesホスト名を向けるCNAMEを追加します。<a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">ドメインの有効化</a>を待ってからHTTPSで開きます。</p>
+<p>標準の <code>pages.dev</code> を使う場合は、発行されたホスト名が <code>cloudflare.domain</code> の設定と一致することを確認します。検索エンジンへの登録を抑える <code>noindex</code> を指定していますが、URLを知る人は閲覧できます。</p>
+</section>
+
+<section id="update">
+<h2>6　公開した文庫を更新・復元する</h2>
+<p>初回に選んだすべての配信先で、検索結果と本文、前後のページへの移動を確認します。次に、管理室を止めたまま初回公開の基準を一度だけ登録します。</p>
+<pre><code>$Base = Join-Path $Admin 'baseline.json'
+if ((Test-Path -LiteralPath $Base) -or (Test-Path -LiteralPath "$Admin/publishing/journal.json")) {
+    throw '初回記録または履歴が既にあります。上書きしないでください'
+}
+Copy-Item -LiteralPath "$Out/baseline.json" -Destination $Base
+npm.cmd run admin</code></pre>
+<p><a href="http://127.0.0.1:4317/#publish">管理室の「公開管理」</a>で、各サイトの「動作確認」を実行します。公開中の版と一致していることを確認します。</p>
+<ol>
+<li>次回からは「作品管理」で原稿を追加・編集・削除して保存し、「静的プレビュー」で再生成して検索します。</li>
+<li>「公開管理」で反映するサイトを選びます。認証が切れたら対象の「ログイン」を押して承認します。</li>
+<li>「公開内容を確認」で変更内容と対象サイトを照合し、「公開する」を押します。自動確認が終わるまで、管理室とPowerShellは開いたままにします。</li>
+<li>「公開履歴」で各サイトの成功を確認します。更新に問題がある場合は「前回の公開版に戻す」から対象を確かめ、「前回版に戻す」を押します。最初の更新後から使用できます。</li>
+</ol>
+<p>公開先を戻しても、PCの原稿には変更が残ります。原稿を元に戻したいときは「作品管理」の「履歴」を使います。切り戻しに必要な前回のS3オブジェクト、Pagesの本番デプロイやR2オブジェクトは保管してください。</p>
+<p class="note"><strong>バックアップは管理室を止めてから。</strong> 元原稿、<code>data/local-admin</code> の <code>library.sqlite</code>、<code>baseline.json</code>、<code>publishing</code> を同じ時点で保管します。初回出力、設定ファイル、Terraformの状態ファイルもアクセスを制限して保管します。ログイン用の <code>sessions</code> は共有しません。</p>
+</section>
+<section id="help">
+<h2>7　困ったときは</h2>
+<details><summary>npm.ps1 の実行が拒否される</summary>
+<p>PowerShellの実行ポリシーを変更する必要はありません。<code>npm.cmd</code> と <code>npx.cmd</code> を指定します。コマンドが見つからない場合はターミナルをすべて閉じて開き直し、第1章の確認をやり直します。</p>
+</details>
+<details><summary>管理室が開かない</summary>
+<p>作業フォルダーの <code>package.json</code> を確認し、PowerShellの出力に表示されたURLを開きます。別のアプリが4317番を使っている場合は次の例で<a href="http://127.0.0.1:4320/">4320番</a>を使います。同じデータで管理室を二重に起動しないでください。</p>
+<pre><code>$env:ADMIN_PORT = '4320'
+npm.cmd run admin</code></pre>
+</details>
+<details><summary>JSONが読めない、ファイルが見つからない</summary>
+<p>エクスプローラーの「表示」→「表示」→「ファイル名拡張子」をオンにし、末尾の <code>.txt</code> を確認します。JSONは<a href="https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.core/about/about_character_encoding">UTF-8（BOMなし）</a>で保存します。ファイルパスをJSONに入れる場合は <code>/</code> を使います。PowerShellのパスは空白を含む場合も引用符で囲みます。</p>
+</details>
+<details><summary>公開確認に失敗した</summary>
+<p>公開先がすでに切り替わっていることがあります。まず実際のサイトを開き、配信が安定してから「動作確認」を再実行します。設定を編集した場合は管理室を再起動します。<a href="hosting.html#restore">配信先ごとの確認項目</a>もご覧ください。</p>
+</details>
+<p class="links"><a href="#top">先頭へ ↑</a><a href="./">文庫の作り方へ</a><a href="./#version">版と利用条件</a></p>
+</section>
+</main>
+</body>
+</html>

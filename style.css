@@ -176,3 +176,13 @@ aside nav{grid-template-columns:1fr}
 .top nav a:first-child{display:none}
 }
 @media print{.top,aside,.actions,pre button,footer{display:none}.layout{display:block}.hero .wrap{padding-block:0}pre,code{color:black;background:white}figure,pre,table{break-inside:avoid}details>*{display:block!important}}
+.trial {font-size:14px;font-weight:650;padding:8px 4px}
+@media(max-width:475px){
+ .hero .actions{gap:7px}
+ .hero .actions .btn{font-size:13px;gap:6px;padding:10px}
+ .trial{font-size:12px}
+ .hero .books{width:27%;top:26%}
+}
+@media(max-width:359px){.hero .books{display:none}}
+
+.detail li.optional::marker{content:"＋  "}

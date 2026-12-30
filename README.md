@@ -6,9 +6,23 @@
 
 | 資料 | 対応する配布版 |
 | --- | --- |
-| [マニュアル v1.0.1](https://github.com/mitsukoo/zenbun-manual/tree/v1.0.1) | [文庫スターター v1.0.1](https://github.com/mitsukoo/zenbun-starter/tree/v1.0.1) ・ [11f48c7](https://github.com/mitsukoo/zenbun-starter/commit/11f48c7b6edc0623b596c93de72ff5fc5d688deb) |
+| [マニュアル v1.0.2](https://github.com/mitsukoo/zenbun-manual/tree/v1.0.2) | [文庫スターター v1.0.2](https://github.com/mitsukoo/zenbun-starter/tree/v1.0.2) ・ [8cc1b0a](https://github.com/mitsukoo/zenbun-starter/commit/8cc1b0a8568f6908bb3529123dcc5c4922807999) |
 
-初版は本体とタグを揃えて v1.0.1 としました。[対応表](versions.json)でコミットを固定しています。配布版のローカル起動、サンプル検索、静的版生成、初回配信ファイルの書き出しを確認しています。新規クラウド契約・新規環境への転送は未検証です。
+本体の版と同じタグを使っています。[対応表](versions.json)でコミットを固定しています。配布版のローカル起動、サンプル検索、静的版生成、初回配信ファイルの書き出しを確認しています。新規クラウド契約・新規環境への転送は未検証です。
+
+## PC別の手順
+
+| 進めたいこと | Mac | Windows 11 |
+| --- | --- | --- |
+| 手元で検索 | [ターミナル](https://mitsukoo.github.io/zenbun-manual/#start) | [PowerShell 7](https://mitsukoo.github.io/zenbun-manual/windows.html) |
+| 公開せずに配信を練習 | [練習の手順](https://mitsukoo.github.io/zenbun-manual/hosting.html#practice) | [練習の手順](https://mitsukoo.github.io/zenbun-manual/windows.html#local) |
+| 初回設置と更新 | [公開ガイド](https://mitsukoo.github.io/zenbun-manual/hosting.html#export) | [公開ガイド](https://mitsukoo.github.io/zenbun-manual/windows.html#export) |
+
+[設定例](https://mitsukoo.github.io/zenbun-manual/settings.html) ・ [検証結果と確認範囲](https://mitsukoo.github.io/zenbun-manual/verification.html)
+
+## 対応する過去の版
+
+[マニュアル v1.0.1](https://github.com/mitsukoo/zenbun-manual/tree/v1.0.1) は [本体 v1.0.1](https://github.com/mitsukoo/zenbun-starter/tree/v1.0.1) に対応しています。
 
 ## 読み方と編集
 

@@ -7,16 +7,19 @@
   <meta name="description" content="文庫スターターで作った静的サイトをAWSとCloudflareに初めて設置し、管理室から更新・復元する手順です。">
   <link rel="stylesheet" href="style.css">
   <script src="guide.js" defer></script>
+<link rel="icon" href="media/bunko.svg">
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#publish">目次へ戻る</a></div></header>
 <main class="detail">
-<h1>文庫を公開する手順</h1>
-<p>文庫スターター v1.0.1 用です。手元の「静的プレビュー」で作品の検索と閲覧ができたら、初回の配信先を作ります。次回からはPCの管理室で作品を更新できます。</p>
+<h1>Macで文庫を公開する手順</h1>
+<p><a href="windows.html#export">Windowsでの手順へ →</a></p>
+<p>文庫スターター v1.0.2 用です。手元の「静的プレビュー」で作品の検索と閲覧ができたら、初回の配信先を作ります。次回からはPCの管理室で作品を更新できます。</p>
 <p class="note"><strong>公開範囲と費用を先に確認してください。</strong> この手順で設置する文庫は誰でも読めます。ごみ箱以外の作品は、テスト原稿も含めて公開対象です。原稿、画像、出典、サイト名、料金表示を確認してください。新規アカウントでの契約・クラウドへの転送は、この配布版では未検証です。クラウド側の作成・転送・保管・アクセスには費用が発生する場合があります。</p>
 <nav aria-label="公開手順の目次">
 <ol>
-  <li><a href="#export">PCで初回版を用意する</a></li>
+  <li class="optional"><a href="#practice">公開せずに試す</a>（任意）</li>
+  <li value="1"><a href="#export">PCで初回版を用意する</a></li>
   <li><a href="#aws">AWSに設置する</a></li>
   <li><a href="#cloudflare">Cloudflareに設置する</a></li>
   <li><a href="#update">管理室とつなぎ、更新する</a></li>
@@ -24,15 +27,33 @@
 </ol>
 </nav>
 
+<section id="practice">
+<h2>公開せずに試す</h2>
+<p>練習には <a href="./#start">PCで文庫を作る</a> で生成したサンプルを使います。ここではアカウント、ドメイン、料金の支払いは不要です。ターミナルで管理室を Control + C で停止し、<code>my-library</code> で続けます。</p>
+<h3>手順1　練習用ファイルを作る</h3>
+<pre><code>npm run admin:export -- deploy/publish.example.json</code></pre>
+<p>「初回配信用に書き出しました」と表示されるまで待ちます。両版で数十万ファイルの読み書きがあるため、サンプル1作品でも時間がかかります。</p>
+<h3>手順2　AWS版の転送内容を検査する</h3>
+<p>表示されたパスの末尾の24桁が版番号です。次の1行目の「版番号」をその値に置き換えます。</p>
+<pre><code>OUT="$PWD/data/bootstrap/版番号"
+ZENBUN_PUBLISH_CONFIG=deploy/publish.example.json npm run admin:aws -- "$OUT/aws"</code></pre>
+<p>「予行演習が完了しました」と表示されれば成功です。サンプル1作品・1節なら検査対象は103,442ファイルです。ここで検査するのはファイルの種類・内容・配信先の設定です。AWS権限やDNSの確認は実際に接続したときに行います。</p>
+<h3>手順3　Cloudflare版で検索する</h3>
+<pre><code>npm install --prefix data/local-admin/tools --no-save --no-audit --no-fund wrangler@4.177.0
+npm run admin:cf-local -- "$OUT"</code></pre>
+<p>起動後、<a href="http://127.0.0.1:8858/">PC内のCloudflare版</a>で「河童」を検索し、1件の結果から本文の強調表示を確認します。Ctrl + C で終了します。8858番が使用中なら、最後の行の末尾に半角スペースと <code>8859</code> を足し、そのポートを開きます。</p>
+<p class="note"><strong>練習はここまでです。</strong> 公開するときは練習用の版番号のフォルダーを別の場所に移動し、第1章で実際の設定を使って書き出し直します。<code>data/local-admin</code> はそのまま残します。</p>
+</section>
 <section id="export">
 <h2>1　PCで初回版を用意する</h2>
-<p>片方だけ使う場合は、その配信先の章だけを実行し、<a href="#update">管理室との連携</a>に進みます。両方を使う場合は、同じ原稿から一度に書き出します。ここではMacのターミナルを使います。以下はすべて文庫スターターのフォルダーで、同じターミナルを使って上から順に実行してください。架空の名称・番号は自分の値に置き換えます。</p>
+<p>片方だけ使う場合は、その配信先の章だけを実行し、<a href="#update">管理室との連携</a>に進みます。両方を使う場合は、同じ原稿から一度に書き出します。ここではMacのターミナルを使います。以後は文庫スターターのフォルダーで同じターミナルを使い、1枠ごとに結果を確かめます。第1章を終えたら、AWSなら第2章、Cloudflareなら第3章に進み、両方使う場合は順に行います。最後に第4章で管理室とつなぎます。架空の名称・番号は自分の値に置き換えます。</p>
 <h3>初回の設定ファイルを作る</h3>
+<p>まず、どのアカウントに作るかと、使っていないサブドメインを決めます。AWSはRoute 53の公開ホストゾーンがあること、CloudflareはPagesの独自ドメインを設定できることが前提です。登録済みのドメイン自体を移転する操作はありません。</p>
 <p>静的版を生成し、管理室のターミナルで Control + C を押して停止します。既に設定があればコピーを省き、その内容を確認してください。</p>
 <pre><code>umask 077
 cp -n deploy/publish.example.json data/local-admin/publish.json
 npx playwright install chromium</code></pre>
-<p>コピー先の <code>data/local-admin/publish.json</code> をテキストエディターで開きます。使わない側の <code>aws</code> または <code>cloudflare</code> は、その中身と不要なカンマを含めて削除します。ドメインには <code>https://</code> や末尾のスラッシュを付けません。</p>
+<p><a href="settings.html">公開設定の記入例とIDの調べ方</a>から「AWSだけ」「Cloudflareだけ」「両方」のいずれかを選び、必要な項目を確認します。</p><p>コピー先の <code>data/local-admin/publish.json</code> をテキストエディターで開きます。使わない側の <code>aws</code> または <code>cloudflare</code> は、その中身と不要なカンマを含めて削除します。ドメインには <code>https://</code> や末尾のスラッシュを付けません。</p>
 <table>
 <thead><tr><th scope="col">使う配信先</th><th scope="col">ドメインの例</th><th scope="col">canonical</th></tr></thead>
 <tbody>
@@ -46,7 +67,7 @@ npx playwright install chromium</code></pre>
 <li><strong>Cloudflare</strong> の <code>account</code> は32桁の小文字の16進数です。<code>project</code> は新しいPages名、<code>branch</code> は本番ブランチ、<code>bucket</code> は専用R2名、<code>limiter</code> は制限用Worker名です。これらは書き出し前に決めます。</li>
 </ul>
 <p class="note">秘密鍵、パスワード、トークンは書きません。CLIでログインします。設定にある相対パスは <code>publish.json</code> があるフォルダーを起点に解釈されます。以下の手順ではCLIの保存先とプロファイル名を設定例のまま使います。</p>
-<h3>原稿と画面をまとめて書き出す</h3>
+<h3 id="write">原稿と画面をまとめて書き出す</h3>
 <pre><code>npm run admin:export</code></pre>
 <p>このコマンドで外部への送信は起きません。完了時の <code>data/bootstrap/</code> 以下の版番号を使い、次の変数を設定します。ターミナルを開き直した場合も再設定してください。</p>
 <pre><code>ROOT="$PWD"
@@ -58,11 +79,13 @@ ls "$OUT"</code></pre>
 
 <section id="aws">
 <h2>2　AWSに設置する</h2>
-<p>読者の接続先をCloudFrontに限定し、署名付きの<a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html">オリジンアクセスコントロール（OAC）</a>で非公開のS3から取得します。専用の新しい配信先と、Route 53の公開ホストゾーン内の未使用サブドメインを使います。</p>
+<p>先に<a href="#export">第1章の実際の設定での書き出し</a>まで終えて、<code>$OUT/aws</code> が存在することを確認してください。</p><p>読者の接続先をCloudFrontに限定し、署名付きの<a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html">オリジンアクセスコントロール（OAC）</a>で非公開のS3から取得します。専用の新しい配信先と、Route 53の公開ホストゾーン内の未使用サブドメインを使います。</p>
 <h3>2.1　作業先のアカウントを確かめる</h3>
-<p><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html">ブラウザログイン対応のAWS CLI v2</a>、<a href="https://developer.hashicorp.com/terraform/cli/run">Terraform</a> 1.10以上2未満を準備します。初回はS3、CloudFront、ACM、Route 53と、使う場合はWAFの作成権限が必要です。既存のクラウド用環境変数が設定されていないターミナルを使います。</p>
+<p><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html">ブラウザログイン対応のAWS CLI v2.32.0以降</a>、<a href="https://developer.hashicorp.com/terraform/cli/run">Terraform</a> 1.10以上2未満を準備します。<a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">AWS CLIのインストール</a>と<a href="https://developer.hashicorp.com/terraform/install">Terraformのインストール</a>が終わったら <code>aws --version</code> と <code>terraform version</code> を確認します。初回はS3、CloudFront、ACM、Route 53と、使う場合はWAFの作成権限が必要です。既存のクラウド用環境変数が設定されていないターミナルを使います。</p>
 <pre><code>npm --prefix deploy/tools ci --ignore-scripts
-mkdir -p data/local-admin/sessions/aws/login
+npm run admin:aws -- "$OUT/aws"</code></pre>
+<p>予行演習の結果に正しいドメイン・バケットが表示されたら、ブラウザログインを開始します。認証先のアカウントに注意してください。</p>
+<pre><code>mkdir -p data/local-admin/sessions/aws/login
 export AWS_CONFIG_FILE="$ROOT/data/local-admin/sessions/aws/config"
 export AWS_LOGIN_CACHE_DIRECTORY="$ROOT/data/local-admin/sessions/aws/login"
 export AWS_PROFILE=library-publish
@@ -87,21 +110,20 @@ mkdir "$TF" &amp;&amp; cp deploy/public/*.tf deploy/public/gate.js.tftpl deploy/
 <pre><code>terraform -chdir="$TF" init
 terraform -chdir="$TF" validate
 terraform -chdir="$TF" plan -out=initial.tfplan</code></pre>
-<p>新規作成する項目と料金を確認できたら、次を実行します。ここからクラウドのリソースが作成されます。</p>
+<p>保存した計画の適用時には確認入力を求められません。新規作成する項目と料金を確認できたら、次を実行します。ここからクラウドのリソースが作成されます。</p>
 <pre><code>terraform -chdir="$TF" apply initial.tfplan
 terraform -chdir="$TF" output</code></pre>
 <p><code>distribution_id</code> を <code>publish.json</code> の <code>aws.distribution</code> に転記します。<code>bucket</code> と <code>url</code> も自分の設定と照合してください。</p>
 <h3>2.3　初回ファイルを転送してからDNSを有効にする</h3>
-<p>新しい空のバケットであることと、公開ブロック4項目がすべて有効であることを確認します。<a href="https://docs.aws.amazon.com/cli/latest/reference/s3/sync.html">sync のドライラン</a>で転送元・転送先を確認します。作品が少なくても索引は約10万ファイルあるので、時間と書き込み料金を見込みます。</p>
+<p>最初にTerraformの出力からバケット名と配信IDを取得します。公開ブロック4項目がすべて true で、新規の空バケットであることを確認します。</p>
 <pre><code>BUCKET=$(terraform -chdir="$TF" output -raw bucket)
 DIST=$(terraform -chdir="$TF" output -raw distribution_id)
 aws s3api get-public-access-block --bucket "$BUCKET"
 aws s3api list-objects-v2 --bucket "$BUCKET" --max-keys 1 --no-paginate
-aws s3 sync "$OUT/aws/site/" "s3://$BUCKET/" --no-follow-symlinks --dryrun</code></pre>
-<p>内容が正しければ、<code>site/</code> の中身だけをバケット直下へ送ります。最後のドライランで未転送ファイルが表示されないことを確認します。</p>
-<pre><code>aws s3 sync "$OUT/aws/site/" "s3://$BUCKET/" --no-follow-symlinks --sse AES256 --cache-control "public,max-age=0,s-maxage=86400" --only-show-errors
-aws s3 sync "$OUT/aws/site/" "s3://$BUCKET/" --no-follow-symlinks --dryrun
 aws cloudfront wait distribution-deployed --id "$DIST"</code></pre>
+<p>待機が正常終了したら、次の1行で転送を開始します。<strong>ここからS3の書き込み料金が発生し得ます。</strong> 作品が少なくても約10万ファイルあります。</p>
+<pre><code>npm run admin:aws -- "$OUT/aws" --upload</code></pre>
+<p>「初回ファイルの転送と照合が完了しました」と表示されるまで待ちます。配信用ファイルだけを種類ごとの設定で保存します。通信が中断した場合は、同じ出力で再実行できます。既存のファイルが違う場合は停止します。既存のバケットを空にして続行しないでください。</p>
 <p>転送と反映が完了したら、先ほどの <code>terraform.tfvars.json</code> の <code>publish_dns</code> だけを true にします。次の計画で、対象サブドメインのAとAAAAの追加だけを確認してから適用します。</p>
 <pre><code>terraform -chdir="$TF" plan -out=publish.tfplan</code></pre>
 <pre><code>terraform -chdir="$TF" apply publish.tfplan</code></pre>
@@ -110,7 +132,7 @@ aws cloudfront wait distribution-deployed --id "$DIST"</code></pre>
 
 <section id="cloudflare">
 <h2>3　Cloudflareに設置する</h2>
-<p>トップ画面はPagesから配信します。検索用の索引と本文はPages Functionsが非公開R2から取り出し、別のWorkerが同じIPアドレスからの集中アクセスを制限します。AWSを併用する場合も、既存の配信先には触れず、別のサブドメインを使います。</p>
+<p>先に<a href="#export">第1章</a>で <code>$OUT/cloudflare</code> を用意します。トップ画面はPagesから配信します。検索用の索引と本文はPages Functionsが非公開R2から取り出し、別のWorkerが同じIPアドレスからの集中アクセスを制限します。AWSを併用する場合も、既存の配信先には触れず、別のサブドメインを使います。</p>
 <h3>3.1　作業用のWranglerを用意する</h3>
 <p>Cloudflare側でR2を有効にします。支払い方法の登録を求められた場合は、<a href="https://developers.cloudflare.com/r2/pricing/">無料利用枠と超過料金</a>を確認してください。次の例は設定ファイルのプロジェクト名やバケット名を読み取ります。</p>
 <pre><code>mkdir -p data/local-admin/sessions/cloudflare data/local-admin/tools
@@ -139,7 +161,11 @@ mkdir data/cf-limit &amp;&amp; cp deploy/cloudflare/limit.mjs deploy/cloudflare/
   done
 )</code></pre>
 <p>全部の転送に成功したら、<a href="https://developers.cloudflare.com/pages/get-started/direct-upload/">Direct Upload</a> のPagesプロジェクトを新設します。生成済みの <code>cloudflare/wrangler.json</code> にある <code>ARCHIVE</code> がR2名、<code>GATE</code> がWorker名と一致することを確認します。以下のデプロイで <code>pages.dev</code> 上に一般公開されます。</p>
-<pre><code>"$W" pages project create "$PROJECT" --production-branch "$BRANCH"</code></pre>
+<pre><code>(
+  cd "$OUT/cloudflare/site" &amp;&amp;
+  "$W" pages project create "$PROJECT" --production-branch "$BRANCH"
+)</code></pre>
+<p>作成先が指定したPagesプロジェクトであることを確認します。次は <code>wrangler.json</code> が置かれた親フォルダーから <code>site</code> だけを公開します。</p>
 <pre><code>(
   cd "$OUT/cloudflare" &amp;&amp;
   "$W" pages deploy site --project-name "$PROJECT" --branch "$BRANCH"
@@ -151,7 +177,7 @@ mkdir data/cf-limit &amp;&amp; cp deploy/cloudflare/limit.mjs deploy/cloudflare/
 
 <section id="update">
 <h2>4　管理室とつなぎ、更新する</h2>
-<p>選んだ配信先のすべてで、初回に書き出した同じ版が読めることを確認します。検索結果から本文を開き、前後のページに移動し、検索画面にも戻ってみてください。</p>
+<p>選んだ配信先のすべてで、初回に書き出した同じ版が読めることを確認します。検索結果から本文を開き、複数ページある作品では前後のページに移動し、検索画面にも戻ってみてください。</p>
 <h3>初回の記録は一度だけ登録</h3>
 <p>管理室を止めた状態で、初回公開の基準となる記録をコピーします。既に <code>baseline.json</code> や公開履歴があるPCでは、差し替えずに履歴と原稿の対応を確認してください。</p>
 <pre><code>cp -n "$OUT/baseline.json" data/local-admin/baseline.json
