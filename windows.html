@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Windowsで文庫を作る ｜ 文庫スターター v1.0.3</title>
+<title>Windowsで文庫を作る ｜ 文庫スターター v1.1.0</title>
 <meta name="description" content="Windows 11とPowerShellで文庫スターターを使う手順。サンプルの検索、原稿の追加、AWSまたはCloudflareへの公開と更新を説明します。">
 <link rel="icon" href="media/bunko.svg">
 <link rel="stylesheet" href="style.css">
 <script src="guide.js" defer></script>
 </head>
 <body id="top">
-<header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#version">v1.0.3</a></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#version">v1.1.0</a></div></header>
 <main class="detail">
 <h1>Windowsで文庫を作る</h1>
-<p>すでに文庫をお使いの方は、<a href="recovery.html#upgrade">作品と履歴を残してスターターを更新する手順</a>へ進んでください。PowerShell用のコマンドも掲載しています。</p>
+<p>すでに文庫をお使いの方は、<a href="recovery.html#upgrade">作品と履歴を残してスターターを更新する手順</a>へ進んでください。PowerShell用のコマンドも掲載しています。更新済みの方は<a href="publish.html#choose">3つの公開方法と復元の手順</a>をご覧ください。</p>
 <p>Windows 11 と PowerShell 7 で、短い作品を登録し、ブラウザで検索してみましょう。<strong>PCで試すだけなら第2章まで</strong>で完了です。クラウドの登録やカードの入力は必要ありません。</p>
-<p>対象は<a href="https://github.com/mitsukoo/zenbun-starter/tree/v1.0.3">文庫スターター v1.0.3</a>です。<a href="verification.html">動作確認した範囲を見る</a></p><p>上から順に読み、配信先が1つなら、使わないサービスの章を飛ばして第6章へ進んでください。</p>
+<p>対象は<a href="https://github.com/mitsukoo/zenbun-starter/tree/v1.1.0">文庫スターター v1.1.0</a>です。<a href="verification.html">動作確認した範囲を見る</a></p><p>上から順に読み、配信先が1つなら、使わないサービスの章を飛ばして第6章へ進んでください。</p>
 <nav aria-label="Windows版の目次">
 <ol>
 <li><a href="#prepare">道具を揃える</a></li>
@@ -55,11 +55,11 @@ git.exe --version</code></pre>
 $PSNativeCommandUseErrorActionPreference = $true
 $Root = Join-Path $env:LOCALAPPDATA 'my-library'
 if (Test-Path -LiteralPath $Root) { throw 'この名前は使用中です' }
-git.exe -c core.autocrlf=false clone --branch v1.0.3 --depth 1 https://github.com/mitsukoo/zenbun-starter.git $Root
+git.exe -c core.autocrlf=false clone --branch v1.1.0 --depth 1 https://github.com/mitsukoo/zenbun-starter.git $Root
 Set-Location -LiteralPath $Root
 git.exe describe --tags --exact-match
 npm.cmd ci</code></pre>
-<p>Gitの出力で <code>v1.0.3</code> を確認します。特定の版を取得したため <code>detached HEAD</code> と出る場合があります。ファイルを閲覧して文庫を動かす作業はそのまま続けられます。文庫名や挿絵を変える場合は、初期化前に<a href="./#manuscripts">変更箇所</a>を確認します。</p>
+<p>Gitの出力で <code>v1.1.0</code> を確認します。特定の版を取得したため <code>detached HEAD</code> と出る場合があります。ファイルを閲覧して文庫を動かす作業はそのまま続けられます。文庫名や挿絵を変える場合は、初期化前に<a href="./#manuscripts">変更箇所</a>を確認します。</p>
 <h3>2.2　サンプルで管理室を開く</h3>
 <p>初めてなら次の2行で始めます。複数の作品を初回からまとめて入れたい場合だけ、先に下の「自分の原稿で始める」を開いてください。</p>
 <pre><code>npm.cmd run admin:init
@@ -299,10 +299,10 @@ Copy-Item -LiteralPath "$Out/baseline.json" -Destination $Base
 npm.cmd run admin</code></pre>
 <p><a href="http://127.0.0.1:4317/#publish">管理室の「公開管理」</a>で、各サイトの「動作確認」を実行します。公開中の版と一致していることを確認します。</p>
 <ol>
-<li>次回からは「作品管理」で原稿を追加・編集・削除して保存し、「静的プレビュー」で再生成して検索します。</li>
-<li>「公開管理」で反映するサイトを選びます。認証が切れたら対象の「ログイン」を押して承認します。</li>
-<li>「公開内容を確認」で変更内容と対象サイトを照合し、「公開する」を押します。自動確認が終わるまで、管理室とPowerShellは開いたままにします。</li>
-<li>「公開履歴」で各サイトの成功を確認します。更新に問題がある場合は「前回の公開版に戻す」から対象を確かめ、「前回版に戻す」を押します。最初の更新後から使用できます。</li>
+<li>次回からは原稿の変更を保存するか、<a href="recovery.html#upgrade">配布版の更新手順</a>で画面を作り直します。「静的プレビュー」で再生成して検索します。</li>
+<li>「公開管理」で<a href="publish.html#choose">公開方法</a>を選びます。「作品の更新」「プログラムのみ更新」「全体の再構築」のうち、後の2つは作品に変更がなくても使えます。</li>
+<li>反映するサイトを選びます。認証が切れたらログインします。<a href="publish.html#review">「公開内容を確認」で変更内容と対象サイトを照合</a>し、「公開する」を押します。自動確認が終わるまで、管理室とPowerShellは開いたままにします。</li>
+<li>「公開履歴」で各サイトの<a href="publish.html#verify">動作確認の結果</a>を見ます。検査に失敗しても自動では元に戻りません。必要な場合は対象サイトで<a href="publish.html#rollback">「前回の公開版に戻す」</a>を押し、復元後の内容を確認して「前回版に戻す」を押します。</li>
 </ol>
 <p>公開先を戻しても、PCの原稿には変更が残ります。原稿を元に戻したいときは「作品管理」の「履歴」を使います。切り戻しに必要な前回のS3オブジェクト、Pagesの本番デプロイやR2オブジェクトは保管してください。</p>
 <p class="note"><strong>バックアップは管理室を止めてから。</strong> 元原稿、<code>data/local-admin</code> の <code>library.sqlite</code>、<code>baseline.json</code>、<code>publishing</code> を同じ時点で保管します。初回出力、設定ファイル、Terraformの状態ファイルもアクセスを制限して保管します。ログイン用の <code>sessions</code> は共有しません。</p>

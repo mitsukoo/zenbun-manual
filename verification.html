@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>どこまで動作を確認したか ｜ 文庫スターター v1.0.3</title>
+<title>どこまで動作を確認したか ｜ 文庫スターター v1.1.0</title>
 <link rel="icon" href="media/bunko.svg">
 <link rel="stylesheet" href="style.css">
 <script src="guide.js" defer></script>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#version">v1.0.3</a></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#version">v1.1.0</a></div></header>
 <main class="detail">
 <h1>どこまで動作を確認したか</h1>
-<p><strong>文庫スターター v1.0.3</strong> を空の作業場所に取得して、サンプル原稿から両方の配信物を作りました。実証サイトの原稿や管理データ、クラウドのログイン情報は使っていません。</p>
+<p><strong>文庫スターター v1.1.0</strong> を空の作業場所に取得して、サンプル原稿から両方の配信物を作りました。実証サイトの原稿や管理データ、クラウドのログイン情報は使っていません。</p>
 <p class="note">この検証では、実際のAWS・Cloudflare上に新しいサイトを作成していません。契約、ログイン権限、実環境への転送、DNSの反映と証明書の発行は、利用するアカウントで確認する工程です。</p>
 <h2>確認結果</h2>
 <table><thead><tr><th>試験</th><th>結果</th></tr></thead><tbody>
@@ -20,12 +20,14 @@
 <tr><th>検索と読書</th><td>『雨上がりの図書室』で「河童」が1件。1文字、空白区切り、長文、一致しない語を試し、本文の強調表示まで確認しました。</td></tr>
 <tr><th>検索中の障害</th><td>Mac上でAWS版とCloudflare版の配信を再現し、ChromiumとWebKitで各8ケース、計32件が通りました。1回の切断、一時的な503、途中で切れた索引、古い本文、続く切断、403、429、抜粋の取得失敗を試しました。</td></tr>
 <tr><th>復旧と表示</th><td>一時的な障害からの自動復旧、アクセス制限中の再送停止と待ち時間の表示、抜粋を取得できない場合の件数と本文リンクの維持、手動での再試行を確認しました。<a href="recovery.html#reader">表示ごとの対処法</a>を参照してください。</td></tr>
-<tr><th>旧版からの更新</th><td>Macでv1.0.2のサンプル作品を編集し、<a href="recovery.html#upgrade">更新手順</a>に沿って画面を作り直しました。作品と履歴のデータベース、公開設定例、公開記録のファイル、再生成前のZIPが変わらないことを照合しました。再生成後はWebKitで編集した語を検索し、本文の強調表示を確認しました。</td></tr>
-<tr><th>自動試験</th><td>Macの <code>npm test</code> は24件合格、3件スキップです。GitHub ActionsではWindowsとUbuntuで、初回生成、Chromiumでの検索と障害試験、Wranglerの確認、AWS初回転送前の検査が完了しました。</td></tr>
+<tr><th>3つの公開方法</th><td>PC幅とスマホ幅で管理室を開き、<a href="publish.html">3つの公開方法</a>を検査しました。試験用の配信先を使い、変更なしでのプログラム更新、公開先別の復元、全体の再構築、作品の編集後にプログラムだけの更新を止めること、作品を公開して戻しても手元の原稿が残ることを確認しました。</td></tr>
+<tr><th>旧版からの更新と復元</th><td>Macでv1.0.3のサンプル作品を保ち、v1.1.0に取り込んだ画面の「検索例」の文字だけを試験用に変更しました。作品データベースは更新前後で一致しました。AWS版とCloudflare版の配信をローカルで再現し、旧版・変更後・復元後のそれぞれをChromiumとWebKitで開きました。計12通りで「河童 神様」が1件見つかり、本文の強調表示と画面の切り替えを確認しました。</td></tr>
+<tr><th>障害時の復元</th><td>切り替え後に検査が失敗した場合も記録を保持し、管理室を開き直して直前のプログラムに戻せることを両方の模擬配信先で確認しました。</td></tr>
+<tr><th>自動試験</th><td>Macでの通常の <code>npm test</code> は32件合格、専用データを使う3件はスキップです。別途、初回配信ファイルを用意し、AWSの模擬転送と照合を検証しました。GitHub ActionsではWindowsとUbuntuで、初回生成、Chromiumでの検索と公開操作、Wranglerの起動、AWS初回転送前の検査に合格しました。</td></tr>
 </tbody></table>
-<p><a href="https://github.com/mitsukoo/zenbun-starter/actions/runs/52768336682">v1.0.3 の自動試験記録</a>と<a href="https://github.com/mitsukoo/zenbun-starter/blob/v1.0.3/.github/workflows/first-install.yml">試験の手順</a>を公開しています。自動試験では両社のリクエストをブラウザ内で受け止め、生成した配信関数とローカルファイルで応答します。クラウドのAPIは使用しません。</p>
+<p><a href="https://github.com/mitsukoo/zenbun-starter/actions/runs/52772921988">v1.1.0 の自動試験記録</a>と<a href="https://github.com/mitsukoo/zenbun-starter/blob/v1.1.0/.github/workflows/first-install.yml">試験の手順</a>を公開しています。自動試験では両社のリクエストをブラウザ内で受け止め、生成した配信関数とローカルファイルで応答します。クラウドのAPIは使用しません。</p>
 <p>WebKitでの試験はiPhone実機のSafariでの検証とは環境が異なります。Windowsの自動試験には個別のPCでの権限設定や画面操作は含みません。</p>
-<p>旧版で試したTerraformの構成計画、模擬S3での転送再開、Wranglerで実際に制限を発生させた結果は、<a href="https://github.com/mitsukoo/zenbun-manual/blob/v1.0.2/verification.html">v1.0.2の検証記録</a>に残しています。</p>
+<p><a href="https://github.com/mitsukoo/zenbun-manual/blob/v1.0.3/verification.html">v1.0.3での検索障害試験</a>と、旧版で試したTerraformの構成計画、模擬S3での転送再開、Wranglerで実際に制限を発生させた結果をまとめた<a href="https://github.com/mitsukoo/zenbun-manual/blob/v1.0.2/verification.html">v1.0.2の検証記録</a>も参照できます。</p>
 <h2>初めての方が迷いやすかった点</h2>
 <ul>
 <li>Windowsではフォルダーの区切り文字が異なるため、書き出し先の決め方を修正しました。WranglerはWindowsの起動用ファイルを介さずNode.jsから実行します。</li>
@@ -43,5 +45,9 @@ npx playwright install chromium webkit
 node --import tsx scripts/check-delivery.mjs
 node --import tsx scripts/check-delivery.mjs --webkit</code></pre>
 <p>最後の2行がそれぞれ正常に終了し、配信先ごとに通常検索と8件の障害試験で <code>PASS</code> と表示されたら完了です。</p>
+<h3>公開操作と復元を試す</h3>
+<p>同じ試験用フォルダーで、実際の公開設定を作成する前に次のコマンドを実行します。サンプルのコピーを使い、管理室でプログラムのみ更新、動作確認、全体の再構築、作品の更新と復元を行います。外部の配信先には接続しません。</p>
+<pre><code>node --import tsx scripts/check-publish.mjs</code></pre>
+<p>最後に <code>PASS</code> の行が2つ表示され、正常に終了すれば成功です。</p>
 <p class="links"><a href="./">目次に戻る</a><a href="hosting.html">Macの公開手順</a><a href="windows.html">Windowsの手順</a></p>
 </main></body></html>

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>検索の復旧とスターターの更新 ｜ 文庫スターター v1.0.3</title>
+<title>検索の復旧とスターターの更新 ｜ 文庫スターター v1.1.0</title>
 <meta name="description" content="本文は開けるのに検索できないときの対処法、エラー表示の読み方、既存の作品と履歴を引き継いでMac・Windowsで検索画面を更新する手順です。">
 <link rel="icon" href="media/bunko.svg">
 <link rel="stylesheet" href="style.css">
 <script src="guide.js" defer></script>
 </head>
 <body id="top">
-<header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#version">v1.0.3</a></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="./"><img src="media/bunko.svg" alt="">文庫の作り方</a><a href="./#version">v1.1.0</a></div></header>
 <main class="detail">
 <h1>検索の復旧とスターターの更新</h1>
 <p>検索に失敗した読者の方は、最初の章だけで対処できます。すでに文庫を作った方は、<a href="#upgrade">作品と履歴を残して更新する手順</a>へ進んでください。</p>
@@ -55,13 +55,14 @@
 </table>
 <h3>更新時に起きる版のずれを減らす</h3>
 <p>古い検索プログラムが保存されていると、新しい文庫を開いても古い索引を取りに行くことがあります。新しいタブで直る場合も、それだけではキャッシュが原因と断定できません。</p>
-<p>v1.0.3では、静的プレビューと公開用の画面に検索プログラムと参照する索引の版を組み込みます。圧縮後の著者索引が64 KiB以下なら、一緒に配信します。検索語ごとの索引と、抜粋に必要な本文は検索時に取り寄せます。通信が一時的に途切れた場合などは、失敗したデータだけを最大2回、自動で取り直します。</p>
+<p>v1.0.3から、静的プレビューと公開用の画面に検索プログラムと参照する索引の版を組み込みます。圧縮後の著者索引が64 KiB以下なら、一緒に配信します。検索語ごとの索引と、抜粋に必要な本文は検索時に取り寄せます。通信が一時的に途切れた場合などは、失敗したデータだけを最大2回、自動で取り直します。</p>
 <p>検索件数が確定したら先に作品へのリンクを表示します。たとえば10件のうち抜粋1件が失敗しても、残り9件の抜粋と10件のリンクを使えます。検索の判定に必要なデータが足りないときはエラーを表示し、0件とは表示しません。</p>
 </section>
 
 <section id="upgrade">
 <h2>3　手元の文庫を更新する</h2>
-<p>ここからはGitで以前の配布版を取得し、すでに作品を保存した方向けです。初めての方は<a href="./#start">Macの初回手順</a>か<a href="windows.html#start">Windowsの初回手順</a>を使います。</p>
+<p>Gitで以前の配布版（例 v1.0.3）を取得し、作品を保存した方向けの手順です。今回は v1.1.0 に更新します。初めての方は<a href="./#start">Macの初回手順</a>か<a href="windows.html#start">Windowsの初回手順</a>を使います。</p>
+<p>v1.1.0 からは「公開管理」の「最新版を確認」を押すと、GitHub Pagesの<a href="versions.json">対応表</a>を読み取り、手元の管理室と配布版の番号を比べられます。原稿や公開設定は送信しません。手元のファイルや公開先も変わりません。以前の版でボタンがない場合は、そのまま下へ進みます。</p>
 <p class="note"><strong>管理室を止めて、先にバックアップを取ります。</strong> 生成や公開が終わってから、管理室を起動したターミナルで Ctrl + C を押します。既存の文庫では <code>admin:init</code> を実行しません。</p>
 <ol>
 <li>元原稿、変更したソースや画像、<code>data/</code>、公開設定、使用していればTerraformの状態ファイルを、Gitと公開先の外の保護された場所に控えます。作業用の認証セッションは共有しません。</li>
@@ -73,13 +74,15 @@ git describe --tags --exact-match
 git remote get-url origin</code></pre>
 <p>以前の配布タグをそのまま使い、変更ファイルがなく、取得元が <code>mitsukoo/zenbun-starter</code> の場合は下の手順を使えます。タグを直接取得した環境では <code>HEAD (no branch)</code> と表示されることがあります。作品の編集は通常、この一覧には出ません。</p>
 <details><summary>サイト名、画像、コードなどを自分で変更している場合</summary>
-<p>下のタグ切り替えコマンドは飛ばします。現在の変更を作業ブランチで保存し、配布元の <code>v1.0.3</code> を取得してそのブランチへマージします。競合を解決し、独自の表記や画像、検索機能の変更を確認してから、使用するOSの <code>npm ci</code> または <code>npm.cmd ci</code> へ進みます。公開設定、原稿、認証情報はコミットしません。</p>
+<p>下のタグ切り替えコマンドは飛ばします。現在の変更を作業ブランチで保存し、配布元の <code>v1.1.0</code> を取得してそのブランチへマージします。競合を解決し、独自の表記や画像、検索機能の変更を確認してから、使用するOSの <code>npm ci</code> または <code>npm.cmd ci</code> へ進みます。公開設定、原稿、認証情報はコミットしません。</p>
 <p>現在の版や取得元が不明な場合は、既存フォルダーを保ったまま別のフォルダーで初回手順を試し、変更箇所を確認してから取り込みます。</p>
 </details>
 <h3>配布版をそのまま使っている場合のみ</h3>
 <p>MacとWindowsで共通です。1枠ずつ実行し、エラーが出たら先に進まず、取得元と作業中の変更を確認してください。</p>
-<pre><code>git fetch origin tag v1.0.3</code></pre>
-<pre><code>git switch --detach v1.0.3</code></pre>
+<pre><code>git fetch origin tag v1.1.0</code></pre>
+<pre><code>git switch --detach v1.1.0</code></pre>
+<pre><code>git describe --tags --exact-match</code></pre>
+<p><code>v1.1.0</code> と表示されたら、ソースの切り替えは完了です。</p>
 <p>続けてお使いのOSの手順だけを実行します。<code>admin:refresh</code> は画面のファイルを <code>data/sites/publication/</code> と <code>data/editions/</code> に作り直します。保存した作品、履歴と公開設定は引き継ぎます。</p>
 <p>「旧画面の保存先」と表示されたら、<code>data/previous-ui-</code> で始まるフォルダー名を控えておきます。ここに入るのは以前の画面だけです。作品や履歴のバックアップも残してください。</p>
 <h3 id="mac">Macのターミナル</h3>
@@ -97,14 +100,14 @@ git remote get-url origin</code></pre>
 <h2>4　再生成して公開先で確かめる</h2>
 <p><strong>PCで配布版を更新しても、公開中の文庫には自動で反映されません。</strong> 手元の文庫と公開先で、順に動作を確認します。</p>
 <ol>
-<li><a href="http://127.0.0.1:4317/">管理室</a>で作品数と編集履歴を確かめます。「静的プレビュー」で「再生成する」または「静的版を生成」を押します。以前作ったZIPには古い画面が入っているため、原稿を編集していなくても「未反映の変更あり」と表示されます。</li>
+<li><a href="http://127.0.0.1:4317/">管理室</a>で作品数と編集履歴を確かめます。「静的プレビュー」で「再生成する」または「静的版を生成」を押します。以前の画面で生成したZIPが残っている場合は、原稿を編集していなくても「未反映の変更あり」と表示されます。</li>
 <li>生成が終わったら「静的版を開く」を押します。本文中の語、スペースで区切った2語、著者による絞り込みを試します。結果の作品名を開き、該当箇所まで移動できることも確認します。手元だけで使う場合はここまでです。</li>
 </ol>
 <h3>初めて公開する場合</h3>
 <p><a href="hosting.html#export">Macの初回公開</a>または<a href="windows.html#export">Windowsの初回公開</a>に進みます。同じ作品で書き出した練習用の <code>data/bootstrap/版番号/</code> が残っていれば、作成済みの内容を確認して別の場所に保管し、本番の設定で改めて書き出します。</p>
 <h3>すでに公開している場合</h3>
-<p>管理室は作品の変更をもとに公開対象を決めるため、画面の修正だけでは差分は出ません。次に作品を追加・編集・削除したときに静的版を再生成し、<a href="hosting.html#update">Macの更新手順</a>または<a href="windows.html#update">Windowsの更新手順</a>に沿って公開します。初回の設定や <code>baseline.json</code> のコピーは繰り返しません。</p>
-<p>「公開履歴」で対象サイトごとの結果を確認します。公開URLを新しいタブで開き、手元で確認した語で件数・抜粋・本文を見比べます。問題があれば<a href="#operator">配信先の確認</a>と<a href="hosting.html#restore">前の版に戻す手順</a>を参照してください。</p>
+<p>原稿を編集せずに検索や表示の修正を反映するには、「公開管理」で<a href="publish.html#program">「プログラムのみ更新」</a>を選びます。作品や索引の版が合わない場合は、<a href="publish.html#choose">3つの公開方法の違い</a>を確認します。初回の設定や <code>baseline.json</code> のコピーは繰り返しません。</p>
+<p><a href="publish.html#review">反映するサイトと公開内容を確認</a>し、公開後はサイトごとに<a href="publish.html#verify">自動確認の結果</a>を見ます。問題があれば<a href="#operator">配信先の確認</a>と<a href="publish.html#rollback">前の版に戻す手順</a>を参照してください。</p>
 <p class="links"><a href="#top">先頭へ ↑</a><a href="./#help">困ったときは</a><a href="verification.html">検証範囲を見る</a></p>
 </section>
 </main>
