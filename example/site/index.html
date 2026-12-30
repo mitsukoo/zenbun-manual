@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- kawabe-generated -->
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>川辺の小文庫</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header><a href="./index.html">
+    <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true">
+      <circle cx="25" cy="10" r="7" fill="#c6623d"/>
+      <path d="M1 16q7-6 18 0t18 0M1 22q7-6 18 0t18 0M1 28q7-6 18 0t18 0" stroke="currentColor" stroke-width="2" fill="none"/>
+    </svg>川辺の小文庫</a><span>全文検索の実習</span></header>
+  <main>
+    <h1>掌編を探す</h1>
+    <form role="search">
+      <label for="query">本文の一部を入力。空白で区切ると、両方を含む作品を探します。</label>
+      <div class="field">
+        <input id="query" type="search" placeholder="川岸、風鈴など" maxlength="100">
+        <button>検索</button>
+      </div>
+      <div class="examples">検索例
+        <button type="button">川</button><button type="button">川岸</button>
+        <button type="button">川 風鈴</button><button type="button">川風鈴</button>
+      </div>
+    </form>
+    <noscript>検索にはJavaScriptが必要です。作品一覧から本文を読めます。</noscript>
+    <div class="status">
+      <h2 id="count" aria-live="polite">全4篇</h2>
+      <button id="clear" hidden>すべて表示</button>
+    </div>
+    <ol><li data-id="wind"><a href="texts/wind.html"><strong>風の見本</strong></a></li>
+      <li data-id="post"><a href="texts/post.html"><strong>手紙を待つ橋</strong></a></li>
+      <li data-id="clock"><a href="texts/clock.html"><strong>船の時計</strong></a></li>
+      <li data-id="rain"><a href="texts/rain.html"><strong>雨の日の図書室</strong></a></li></ol>
+    <p id="message" role="status" hidden></p>
+    <script src="search.js" defer></script></main>
+  <footer>この文庫の掌編は実習用の創作です。 <a href="https://mitsukoo.github.io/zenbun-manual/#learn">作り方に戻る</a></footer>
+</body>
+</html>

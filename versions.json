@@ -1,0 +1,6 @@
+{
+  "manual": { "repository": "https://github.com/mitsukoo/zenbun-manual", "tag": "v1.0.1" },
+  "starter": { "repository": "https://github.com/mitsukoo/zenbun-starter", "tag": "v1.0.1", "commit": "11f48c7b6edc0623b596c93de72ff5fc5d688deb" },
+  "tested": { "node": "22.23.5", "npm": "10.9.9", "os": "macOS" },
+  "licenses": { "code": "MIT", "manualText": "CC-BY-4.0" }
+}
