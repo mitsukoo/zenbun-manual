@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DBサーバーのない文庫の作り方 ｜ 構築・運用マニュアル v1.0.2</title>
+<title>DBサーバーのない文庫の作り方 ｜ 構築・運用マニュアル v1.0.3</title>
 <meta name="description" content="手元の原稿から、日本語の全文検索ができる静的な文庫を作ります。ブラウザ実習、原稿の登録、AWSとCloudflareへの公開、更新と復元まで。">
 <link rel="icon" href="media/bunko.svg">
 <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 <a href="#contents" class="skip">目次へ移動</a>
 <header class="top"><div class="wrap">
 <a class="brand" href="#top"><img width="35" height="35" src="media/bunko.svg" alt="">文庫の作り方</a>
-<nav aria-label="資料"><a href="#version">v1.0.2</a><a href="https://github.com/mitsukoo/zenbun-starter/tree/v1.0.2">ソースコード ↗</a></nav>
+<nav aria-label="資料"><a href="#version">v1.0.3</a><a href="https://github.com/mitsukoo/zenbun-starter/tree/v1.0.3">ソースコード ↗</a></nav>
 </div></header>
 <main>
 <div class="hero"><div class="wrap">
@@ -57,8 +57,8 @@
 </tbody></table>
 <p>『風の見本』には「川風」と「風鈴」が別々に出てきます。2文字ずつ探すと両方が見つかりますが、続けて「川風鈴」と書いてある場所はありません。そこでブラウザが本文を読んで最後の判定をします。</p>
 <details><summary>4篇の実習を手元で作り替える</summary>
-<p>次のコマンドはマニュアル側の<a href="https://github.com/mitsukoo/zenbun-manual/tree/v1.0.2/example">実習コード</a>を使います。Node.jsとGitを用意します。文庫本体の導入は次章から始められます。</p>
-<pre><code>git clone --depth 1 --branch v1.0.2 https://github.com/mitsukoo/zenbun-manual.git
+<p>次のコマンドはマニュアル側の<a href="https://github.com/mitsukoo/zenbun-manual/tree/v1.0.3/example">実習コード</a>を使います。Node.jsとGitを用意します。文庫本体の導入は次章から始められます。</p>
+<pre><code>git clone --depth 1 --branch v1.0.3 https://github.com/mitsukoo/zenbun-manual.git
 cd zenbun-manual/example
 node build.mjs
 node serve.mjs 54981</code></pre>
@@ -67,6 +67,7 @@ node serve.mjs 54981</code></pre>
 </section>
 <section id="start">
 <h2>PCで文庫を作る</h2>
+<p>すでに作品を登録した方は、<a href="recovery.html#upgrade">作品と履歴を残してスターターを更新する手順</a>へ進んでください。</p>
 <p class="note">ここではMacのターミナルを使います。Windowsをお使いの方は、<a href="windows.html"><strong>Windows 11・PowerShell版</strong></a>に進んでください。どちらでも同じ文庫を作れます。</p>
 <p>ここからは編集画面と検索機能を揃えた「文庫スターター」を使います。編集者が少なく、原稿をまとめて更新できる資料集や作品集に向いています。手元で試す間はクラウド契約も支払い情報も要りません。</p>
 <h3>1　道具を用意する</h3>
@@ -76,11 +77,11 @@ npm -v
 git --version</code></pre>
 <h3>2　配布版を取り込む</h3>
 <p>Finderで保存したいフォルダーを右クリックし、「サービス」から「フォルダに新規ターミナル」を選びます。以後のコマンドは同じターミナルで、上から1枠ずつ実行します。途中でエラーが出たら、そこで止めて<a href="#help">対処法</a>を確認してください。<code>my-library</code> という新しいフォルダーができます。配布版にはサンプルが1作品入ります。実証サイトの収蔵データは同梱していません。</p>
-<pre><code>git clone --branch v1.0.2 --depth 1 https://github.com/mitsukoo/zenbun-starter.git my-library
+<pre><code>git clone --branch v1.0.3 --depth 1 https://github.com/mitsukoo/zenbun-starter.git my-library
 cd my-library
 git describe --tags --exact-match
 npm ci</code></pre>
-<p><code>v1.0.2</code> と表示され、パッケージのインストールが終われば成功です。固定版の取得時に <code>detached HEAD</code> と表示されてもそのまま試せます。</p><p>Gitを使わない場合は<a href="https://github.com/mitsukoo/zenbun-starter/archive/refs/tags/v1.0.2.zip">本体のZIP</a>を展開し、そのフォルダーをターミナルで開いて <code>npm ci</code> から進めます。</p>
+<p><code>v1.0.3</code> と表示され、パッケージのインストールが終われば成功です。固定版の取得時に <code>detached HEAD</code> と表示されてもそのまま試せます。</p><p>Gitを使わない場合は<a href="https://github.com/mitsukoo/zenbun-starter/archive/refs/tags/v1.0.3.zip">本体のZIP</a>を展開し、そのフォルダーをターミナルで開いて <code>npm ci</code> から進めます。</p>
 <h3>3　管理室を開く</h3>
 <p>まとめて原稿を取り込みたいときは、ここで<a href="#manuscripts">次章の初期化手順</a>を先に読みます。まず1作品で試す場合は、そのまま実行してください。</p>
 <pre><code>npm run admin:init
@@ -123,7 +124,7 @@ npm run admin</code></pre>
 npm run admin</code></pre>
 <p>作品名と著者名は各300文字、本文は1作品400万文字までです。出典は http または https のURLです。配布版の初期取り込みは著者256名、合計524,287節までです。原稿の文字コードと表記を揃え、ルビや編集注は載せたい形に整えてから取り込みます。</p>
 <details><summary>文庫名・見出し・挿絵を自分用に変える</summary>
-<p>初期化前に <a href="https://github.com/mitsukoo/zenbun-starter/blob/v1.0.2/src/edition.ts">src/edition.ts</a> の <code>titleBase</code> を「私の文庫」から変更します。文学向けの見出しや検索例は <code>src/App.vue</code>、料金の前提は <code>src/price.ts</code> にあります。見出しを変えたら <code>admin/init-local.ts</code> のページタイトルも確認します。</p>
+<p>初期化前に <a href="https://github.com/mitsukoo/zenbun-starter/blob/v1.0.3/src/edition.ts">src/edition.ts</a> の <code>titleBase</code> を「私の文庫」から変更します。文学向けの見出しや検索例は <code>src/App.vue</code>、料金の前提は <code>src/price.ts</code> にあります。見出しを変えたら <code>admin/init-local.ts</code> のページタイトルも確認します。</p>
 <p>風景は <code>public/valley.webp</code>、ロゴは <code>public/mark.svg</code> です。手元の画像に差し替えるときは同じ形式・ファイル名を使います。初期化済みの文庫は、別の作業フォルダーで画面変更を試してください。作品の再生成だけでは初期化時の画面コードは入れ替わりません。</p></details>
 <p class="note">既存の文庫への追加には管理室を使います。初期化はすでにデータや配信素材がある場所では停止します。作業中の <code>data/</code> を消さないでください。</p>
 </section>
@@ -153,6 +154,8 @@ npm run admin</code></pre>
 <h3>短い節で探し、約1,000文字ずつ読む</h3>
 <p>新しい原稿は句点や改行を考慮して数百文字の「節」に分けます。たとえば「山 神様」は両方が同じ節にあれば一致します。隣の節に分かれていると見つかりません。半角の二重引用符で囲むと、語の間の空白も含めて探せます。「国」と「國」、「かっぱ」と「カッパ」は別々に検索してください。</p>
 <p>結果を開くと該当箇所まで移動します。前後の節をまとめるので、読むたびに短い節をめくる必要がありません。短い作品や作品の末尾では1ページが短くなります。</p>
+<h3>通信が途切れても、見つかった作品を読めるようにする</h3>
+<p>検索件数が確定したら、抜粋が揃う前に作品へのリンクを表示します。抜粋を一部しか取得できないときは、表示できた分を残し、「抜粋を再試行」で足りない分だけ取り直します。<a href="recovery.html#operator">索引の版のずれや通信障害への対策</a>もご覧ください。</p>
 <h3>原文の一括取得を防ぐ</h3>
 <p>保護重視版は、1文字・2文字の組み合わせがどの節に現れるかを索引に記録し、節内の文字位置と本文の抜粋を省きます。抜粋は必要な節の本文からその場で作ります。索引だけから元の文章を復元しにくくする設計です。</p>
 <p>文字のつながりから一部を推測したり、公開ページを順に取得したりすることは可能です。公開できる作品だけを登録し、原作者・翻訳者・挿絵の利用条件と出典を確認してください。</p>
@@ -186,18 +189,19 @@ npm run admin</code></pre>
 <tr><td>AWS　WAF付き従量・無料枠あり</td><td id="free">約5,426円</td></tr>
 <tr><td>AWS　WAF付き従量・無料枠なし</td><td id="full">約10,538円</td></tr>
 </tbody></table>
-<small>配布版 v1.0.2 の単価で固定。税、ドメイン、更新作業、過去版の保管費を除きます。</small>
+<small>配布版 v1.0.3 の単価で固定。税、ドメイン、更新作業、過去版の保管費を除きます。</small>
 </div>
 <details><summary>計算の前提と料金の確認先</summary>
 <p>実証サイトの2,120作品、152,343節、50,002,621文字でのローカル測定です。5通りの読み方を試し、AWSでは5ページの本文取得を平均16.2回から5回に減らしました。結果一覧の抜粋は従来どおり必要な節から作ります。</p>
 <p>AWSは画像などを含む平均68.4回を69回に切り上げ、1訪問620 KBで計算。東京のS3に1版分の約0.75 GiBを保存し、WAFはウェブACL 1件とレート制限ルール1件を計上します。無料枠はCloudFrontのリクエスト、データ転送、関数実行に適用する想定です。最初の節単位の配信では通信が増える場合があります。</p>
 <p>Cloudflareは動的な処理が必要な平均42.4回を43回に切り上げています。Workers Paidの基本料5ドルに、月1,000万回を超えた100万回あたり0.30ドルを加算します。R2の保存と読み取りは無料枠内、CPU時間は基本料の範囲内と仮定します。</p>
-<p>長い語の検索、画像の多いページ、集中アクセスで前提は変わります。<a href="https://github.com/mitsukoo/zenbun-starter/blob/v1.0.2/src/price.ts">計算に使った単価</a>と、公開時点の料金を確認してください。</p>
+<p>長い語の検索、画像の多いページ、集中アクセスで前提は変わります。<a href="https://github.com/mitsukoo/zenbun-starter/blob/v1.0.3/src/price.ts">計算に使った単価</a>と、公開時点の料金を確認してください。</p>
 <p class="links"><a href="https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/">CloudFront</a><a href="https://aws.amazon.com/waf/pricing/">WAF</a><a href="https://aws.amazon.com/jp/s3/pricing/">S3</a><a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers</a><a href="https://developers.cloudflare.com/r2/pricing/">R2</a></p>
 </details>
 </section>
 <section id="help">
 <h2>困ったときは</h2>
+<p>本文は開けるのに検索できない場合は、<a href="recovery.html#reader">検索の復旧とエラー表示の読み方</a>へ。特定のブラウザだけで失敗したときの対処法も紹介しています。</p>
 <details><summary>git や npm が見つからない</summary><p>インストール後にターミナルを開き直し、<code>git --version</code>、<code>node -v</code>、<code>npm -v</code> を順番に確認します。MacでGitを初めて使うときはコマンドラインツールのインストールを求められることがあります。<code>package.json</code> が見つからない場合は <code>pwd</code> と <code>ls</code> で作業フォルダーを確認します。Windowsでは<a href="windows.html#help">PowerShellの対処法</a>をお読みください。</p></details>
 <details><summary>初期化や書き出しで「既にあります」と表示される</summary><p>原稿がある場所への上書きを防いでいます。管理室を再開するなら <code>npm run admin</code> だけです。同じ版をもう一度書き出すには、<code>data/bootstrap/</code> 内の対象の練習用フォルダーだけを別の場所に移してください。</p></details>
 <details><summary>管理室を開けない</summary>
@@ -212,17 +216,17 @@ npm run admin</code></pre>
 </section>
 <section id="version">
 <h2>版と利用条件</h2>
-<p>この手順は <strong>文庫スターター v1.0.2</strong> に対応しています。公開中の実証サイトの収蔵数やデザインは、この手順の公開後も変わることがあります。再現するときは以下の固定版をご利用ください。</p>
+<p>この手順は <strong>文庫スターター v1.0.3</strong> に対応しています。公開中の実証サイトの収蔵数やデザインは、この手順の公開後も変わることがあります。再現するときは以下の固定版をご利用ください。</p>
 <dl>
-<dt>本体</dt><dd><a href="https://github.com/mitsukoo/zenbun-starter/tree/v1.0.2">zenbun-starter v1.0.2</a> ・ <a href="https://github.com/mitsukoo/zenbun-starter/commit/8cc1b0a8568f6908bb3529123dcc5c4922807999">8cc1b0a</a></dd>
-<dt>手順・実習</dt><dd><a href="https://github.com/mitsukoo/zenbun-manual/tree/v1.0.2">zenbun-manual v1.0.2</a> ・ <a href="versions.json">対応表（JSON）</a></dd>
+<dt>本体</dt><dd><a href="https://github.com/mitsukoo/zenbun-starter/tree/v1.0.3">zenbun-starter v1.0.3</a> ・ <a href="https://github.com/mitsukoo/zenbun-starter/commit/b3c9f7ff2f10b01c483a5ac0f2496ce3aa687eb6">b3c9f7f</a></dd>
+<dt>手順・実習</dt><dd><a href="https://github.com/mitsukoo/zenbun-manual/tree/v1.0.3">zenbun-manual v1.0.3</a> ・ <a href="versions.json">対応表（JSON）</a></dd>
 <dt>動作確認</dt><dd><a href="verification.html">構築試験の結果と確認していない範囲</a></dd>
-<dt>旧版</dt><dd><a href="https://github.com/mitsukoo/zenbun-manual/tree/v1.0.1">v1.0.1 の手順・実習</a></dd>
+<dt>旧版</dt><dd><a href="https://github.com/mitsukoo/zenbun-manual/tree/v1.0.2">v1.0.2 の手順・実習</a> ・ <a href="https://github.com/mitsukoo/zenbun-manual/tree/v1.0.1">v1.0.1 の手順・実習</a></dd>
 <dt>変更履歴</dt><dd><a href="https://github.com/mitsukoo/zenbun-manual/commits/main/">マニュアルの更新を見る</a></dd>
 </dl>
-<p>本体・実習の自作コードは<a href="https://github.com/mitsukoo/zenbun-manual/blob/v1.0.2/LICENSE-CODE">MITライセンス</a>です。マニュアル本文は<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>で利用できます。本文を再利用するときは、作者・出典・ライセンスを示し、変更した場合はその旨も記します。第三者の素材や収蔵作品は対象外です。</p>
+<p>本体・実習の自作コードは<a href="https://github.com/mitsukoo/zenbun-manual/blob/v1.0.3/LICENSE-CODE">MITライセンス</a>です。マニュアル本文は<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>で利用できます。本文を再利用するときは、作者・出典・ライセンスを示し、変更した場合はその旨も記します。第三者の素材や収蔵作品は対象外です。</p>
 <details><summary>本文のクレジット表記例</summary>
-<pre><code>mitsukoo『DBサーバーのない文庫の作り方』v1.0.2
+<pre><code>mitsukoo『DBサーバーのない文庫の作り方』v1.0.3
 https://mitsukoo.github.io/zenbun-manual/
 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 変更内容　自館の原稿に合わせて例を変更</code></pre></details>
